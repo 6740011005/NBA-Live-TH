@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NBA LIVE TH • สกอร์สด ตารางอันดับ &amp; ถ่ายทอดสด</title>
+
+    <!-- Mobile PWA & Fullscreen Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NBA LIVE TH">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#090d16">
+
+    <!-- Dynamic PWA Manifest & SVG App Icon -->
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+    <link id="favicon-icon" rel="icon" type="image/svg+xml" href="">
+    <link id="pwa-manifest" rel="manifest" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    },
+                    colors: {
+                        court: {
+                            950: '#090d16',
+                            900: '#0f1626',
+                            800: '#162038',
+                            700: '#1f2d4d',
+                        },
+                        hoop: {
+                            orange: '#f97316',
+                            amber: '#fb923c',
+                        },
+                        gsw: {
+                            blue: '#1D428A',
+                            dark: '#0c2047',
+                            gold: '#FFC72C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2d4d;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .scroll-touch {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body class="bg-court-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-gsw-gold selection:text-court-950">
+
+    <!-- ===================================================================== -->
+    <!-- STICKY HEADER & 3-TAB PRIMARY NAVIGATION                              -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-court-900/95 backdrop-blur-md shadow-2xl">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-2.5 pb-2.5">
+            <!-- Top Row: Brand & Live Auto-Refresh Indicator -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-hoop-orange to-red-600 flex items-center justify-center shadow-lg shrink-0">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8"></path>
+                            <path d="M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"></path>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <line x1="12" y1="2" x2="12" y2="22"></line>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                                NBA <span class="text-hoop-orange">LIVE TH</span>
+                            </h1>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                REAL-TIME
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">สกอร์สด • สถิติผู้เล่น • ตารางอันดับตะวันออก/ตะวันตก • ถ่ายทอดสด (เวลาไทย ICT)</p>
+                    </div>
+                </div>
+
+                <!-- Auto-Refresh Indicator (15s) -->
+                <div class="flex items-center gap-1.5 bg-court-950 px-2.5 py-1.5 rounded-xl border border-slate-800 shrink-0">
+                    <span class="text-[11px] text-slate-400 hidden md:inline">อัปเดตทุก</span>
+                    <select id="refresh-interval-select" onchange="changeRefreshInterval(this.value)" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer">
+                        <option value="15" class="bg-court-900" selected>15วิ</option>
+                        <option value="30" class="bg-court-900">30วิ</option>
+                        <option value="0" class="bg-court-900">ปิด</option>
+                    </select>
+                    <span id="countdown-badge" class="text-[11px] font-mono font-bold text-hoop-orange bg-orange-500/10 px-1.5 py-0.5 rounded tabular-nums">15s</span>
+                    <button onclick="manualRefresh()" title="รีเฟรชข้อมูลทันที" class="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-hoop-orange transition">
+                        <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3-Tab Primary Navigation Bar -->
+            <nav class="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2 bg-court-950 p-1 rounded-xl border border-slate-800">
+                <button id="nav-tab-scores" onclick="switchMainView('scores')" class="py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-hoop-orange text-white shadow">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span class="truncate">สกอร์ &amp; สถิติ</span>
+                </button>
+                <button id="nav-tab-standings" onclick="switchMainView('standings')" class="py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70">
+                    <svg class="w-4 h-4 shrink-0 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span class="truncate">ตารางอันดับ</span>
+                </button>
+                <button id="nav-tab-stream" onclick="switchMainView('stream')" class="py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70">
+                    <svg class="w-4 h-4 shrink-0 text-red-500" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span class="truncate">ดูถ่ายทอดสด</span>
+                </button>
+            </nav>
+
+            <!-- API Status Banner -->
+            <div id="status-banner" class="hidden mt-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between gap-2">
+                <span id="status-banner-text">กำลังเชื่อมต่อข้อมูล...</span>
+                <button onclick="document.getElementById('status-banner').classList.add('hidden')" class="text-amber-400 hover:text-white font-bold">✕</button>
+            </div>
+        </div>
+        <!-- Countdown Progress Bar -->
+        <div class="w-full h-0.5 bg-court-950 overflow-hidden">
+            <div id="refresh-progress-bar" class="h-full bg-gradient-to-r from-gsw-gold via-hoop-orange to-red-500 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: สกอร์ & สถิติ (SCORES & PLAYER STATS)                         -->
+    <!-- ===================================================================== -->
+    <main id="view-scores" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
+
+        <!-- Pinned Golden State Warriors & Stephen Curry (#30) Hub -->
+        <section id="pinned-gsw-section" class="rounded-2xl border-2 border-gsw-gold/75 bg-gradient-to-br from-gsw-dark via-court-900 to-court-950 shadow-2xl overflow-hidden">
+            <div class="px-4 py-2.5 bg-gradient-to-r from-gsw-blue to-gsw-dark border-b border-gsw-gold/30 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-gsw-gold text-court-950 shrink-0">📌 ปักหมุด</span>
+                    <h2 class="text-xs sm:text-sm font-bold text-white truncate">Golden State Warriors &amp; Stephen Curry (#30)</h2>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="switchMainView('standings')" class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-white px-2.5 py-1 rounded-lg bg-court-950/60 border border-sky-500/30 transition">
+                        <span>ดูอันดับ GSW</span>
+                    </button>
+                    <button onclick="togglePinnedGsw()" class="text-xs font-semibold text-gsw-gold hover:text-white px-2.5 py-1 rounded-lg bg-court-950/60 transition">
+                        <span id="toggle-gsw-label">ย่อการ์ด</span>
+                    </button>
+                </div>
+            </div>
+            <div id="pinned-gsw-body" class="p-3.5 sm:p-5">
+                <div class="animate-pulse h-24 bg-court-900/60 rounded-xl"></div>
+            </div>
+        </section>
+
+        <!-- Date Selector, Status Filters & Search Bar -->
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-court-900 p-3 rounded-2xl border border-slate-800">
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Date Buttons -->
+                <div class="flex items-center bg-court-950 p-1 rounded-xl border border-slate-800">
+                    <button onclick="selectDateOffset(-1)" id="date-btn--1" class="date-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">เมื่อวาน</button>
+                    <button onclick="selectDateOffset(0)" id="date-btn-0" class="date-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow transition">วันนี้</button>
+                    <button onclick="selectDateOffset(1)" id="date-btn-1" class="date-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">พรุ่งนี้</button>
+                </div>
+
+                <!-- Status Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="setStatusFilter('ALL')" id="filter-ALL" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-hoop-orange text-white transition shrink-0">
+                        ทั้งหมด <span id="count-ALL" class="ml-1 opacity-80">0</span>
+                    </button>
+                    <button onclick="setStatusFilter('LIVE')" id="filter-LIVE" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-court-950 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-1.5 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                        กำลังแข่ง <span id="count-LIVE" class="ml-0.5 text-red-400">0</span>
+                    </button>
+                    <button onclick="setStatusFilter('UPCOMING')" id="filter-UPCOMING" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-court-950 text-slate-300 hover:bg-slate-800 border border-slate-800 transition shrink-0">
+                        ยังไม่เริ่ม <span id="count-UPCOMING" class="ml-1 text-slate-400">0</span>
+                    </button>
+                    <button onclick="setStatusFilter('FINAL')" id="filter-FINAL" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-court-950 text-slate-300 hover:bg-slate-800 border border-slate-800 transition shrink-0">
+                        จบเกมแล้ว <span id="count-FINAL" class="ml-1 text-slate-400">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full lg:w-72">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="ค้นหาทีม หรือ ชื่อนักบาส..." class="w-full bg-court-950 border border-slate-800 focus:border-hoop-orange rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
+            </div>
+        </section>
+
+        <!-- Scoreboard Grid -->
+        <section class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-1">
+                <h2 class="text-sm sm:text-base font-bold text-slate-200 flex flex-wrap items-center gap-2">
+                    <span class="w-1 h-4 bg-hoop-orange rounded-full"></span>
+                    <span>โปรแกรมและสกอร์การแข่งขัน (<span id="selected-date-label">วันนี้</span>)</span>
+                    <span id="total-games-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        กำลังโหลด...
+                    </span>
+                </h2>
+                <span id="last-updated-text" class="text-[11px] text-slate-400 font-mono">อัปเดต: --:--</span>
+            </div>
+
+            <div id="scoreboard-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                <div class="animate-pulse bg-court-900 rounded-2xl p-4 border border-slate-800 h-44"></div>
+                <div class="animate-pulse bg-court-900 rounded-2xl p-4 border border-slate-800 h-44"></div>
+                <div class="animate-pulse bg-court-900 rounded-2xl p-4 border border-slate-800 h-44"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ตารางอันดับ NBA (EASTERN & WESTERN CONFERENCE STANDINGS)        -->
+    <!-- ===================================================================== -->
+    <section id="view-standings" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- Standings Header & Conference Switcher -->
+        <div class="bg-court-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 shadow-xl">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-sky-500/20 text-sky-400 border border-sky-500/30">STANDINGS</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">ตารางอันดับ NBA (แยกสายตะวันตก &amp; ตะวันออก)</h2>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                    อันดับ 1–6 เข้ารอบ Playoff อัตโนมัติ • อันดับ 7–10 แข่งรอบ Play-In Tournament • ข้อมูลจริงจาก ESPN API
+                </p>
+            </div>
+
+            <!-- Conference Filter Pills & Refresh -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-court-950 p-1 rounded-xl border border-slate-800">
+                    <button onclick="setConferenceFilter('ALL')" id="conf-btn-ALL" class="conf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-hoop-orange text-white shadow transition">
+                        แสดงทั้ง 2 ฝั่ง
+                    </button>
+                    <button onclick="setConferenceFilter('WEST')" id="conf-btn-WEST" class="conf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                        ฝั่งตะวันตก (West)
+                    </button>
+                    <button onclick="setConferenceFilter('EAST')" id="conf-btn-EAST" class="conf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                        ฝั่งตะวันออก (East)
+                    </button>
+                </div>
+
+                <button onclick="loadStandings(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg id="standings-refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>อัปเดตอันดับ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Legend Bar -->
+        <div class="flex flex-wrap items-center gap-3 px-1 text-xs text-slate-300">
+            <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center">1</span>
+                <span>เข้ารอบ Playoff อัตโนมัติ (อันดับ 1–6)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-400 font-mono font-bold text-[11px] flex items-center justify-center">7</span>
+                <span>รอบ Play-In Tournament (อันดับ 7–10)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-gsw-gold text-court-950 font-extrabold text-[10px]">📌 GSW</span>
+                <span>ทีมปักหมุดของฉัน</span>
+            </div>
+        </div>
+
+        <!-- Conferences Grid Container -->
+        <div id="standings-container" class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+            <div class="animate-pulse bg-court-900 rounded-2xl p-6 border border-slate-800 h-96"></div>
+            <div class="animate-pulse bg-court-900 rounded-2xl p-6 border border-slate-800 h-96"></div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ดูถ่ายทอดสด (DEDICATED LIVE STREAM THEATER)                    -->
+    <!-- ===================================================================== -->
+    <section id="view-stream" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- Clean Top Action Bar -->
+        <div class="bg-court-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-red-600 text-white shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                    LIVE STREAM
+                </span>
+                <div class="min-w-0">
+                    <h2 id="stream-header-matchup" class="text-sm sm:text-base font-bold text-white truncate">
+                        ถ่ายทอดสด NBA (LiveLeagues)
+                    </h2>
+                    <p class="text-xs text-slate-400 truncate">แหล่งสัญญาณ: liveleagues.me/basketball-sports-stream</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="reloadStreamIframe()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>โหลดหน้าสตรีมใหม่</span>
+                </button>
+                <a href="https://www.liveleagues.me/basketball-sports-stream" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-hoop-orange hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <span>เปิดในแท็บใหม่ / เต็มจอ</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+                <button onclick="switchMainView('scores')" class="px-3 py-2 rounded-xl bg-court-950 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition">
+                    ← กลับหน้าสกอร์
+                </button>
+            </div>
+        </div>
+
+        <!-- Clean Video Player Container (NO OVERLAYS) -->
+        <div class="w-full aspect-video min-h-[420px] md:min-h-[600px] bg-black rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
+            <iframe
+                id="liveleagues-iframe"
+                src=""
+                class="w-full h-full border-0 block"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowfullscreen
+                referrerpolicy="no-referrer-when-downgrade"
+                title="LiveLeagues Basketball Sports Stream">
+            </iframe>
+        </div>
+
+        <!-- Helper notice below player -->
+        <div class="bg-court-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300">
+            <span>💡 หากหน้าจอวิดีโอด้านบนไม่แสดงภาพเนื่องจากมือถือ/เบราว์เซอร์บล็อกการฝังหน้าเว็บ ให้กดปุ่มเปิดในแท็บใหม่</span>
+            <a href="https://www.liveleagues.me/basketball-sports-stream" target="_blank" rel="noopener noreferrer" class="text-hoop-amber hover:text-white font-bold underline shrink-0">
+                เปิด https://www.liveleagues.me/basketball-sports-stream →
+            </a>
+        </div>
+
+        <!-- Compact Live Scores Underneath Stream -->
+        <div class="pt-2 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                    <span class="w-1 h-4 bg-hoop-orange rounded-full"></span>
+                    สกอร์สดแต่ละคู่ในวันนี้ (อัปเดตอัตโนมัติ)
+                </h3>
+                <button onclick="switchMainView('scores')" class="text-xs font-semibold text-hoop-orange hover:underline">
+                    ดูสถิติผู้เล่นละเอียด →
+                </button>
+            </div>
+
+            <div id="below-stream-scores-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GAME CENTER & LIVE BOX SCORE MODAL                                    -->
+    <!-- ===================================================================== -->
+    <div id="game-center-modal" onclick="closeGameCenterModal(event)" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()" id="game-center-modal-card" class="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-court-900 border border-slate-700 shadow-2xl overflow-hidden my-auto">
+            <!-- Populated dynamically -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PLAYER CARD MODAL                                                     -->
+    <!-- ===================================================================== -->
+    <div id="player-modal" onclick="closePlayerModal(event)" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" id="player-modal-card" class="w-full max-w-md rounded-2xl bg-court-900 border border-slate-700 shadow-2xl overflow-hidden">
+            <!-- Populated dynamically -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/70 bg-court-950 py-4 px-4 text-center text-xs text-slate-500 mt-8">
+        <p>NBA LIVE TH • สกอร์สด สถิติผู้เล่น ตารางอันดับ &amp; ถ่ายทอดสด • ข้อมูลจริงจาก ESPN API • เวลาไทย (ICT / UTC+7)</p>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // =========================================================================
+        // 1. PWA ICON & MANIFEST SETUP
+        // =========================================================================
+        (function setupPwaAssets() {
+            const appSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#090d16"/>
+                <circle cx="256" cy="210" r="115" fill="#f97316"/>
+                <path d="M141 210h230M256 95v230" stroke="#090d16" stroke-width="14"/>
+                <text x="256" y="420" font-family="Arial, sans-serif" font-weight="900" font-size="64" fill="#FFC72C" text-anchor="middle">NBA LIVE TH</text>
+            </svg>`;
+            const iconUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(appSvg);
+            document.getElementById('apple-touch-icon').href = iconUri;
+            document.getElementById('favicon-icon').href = iconUri;
+
+            const manifest = {
+                name: 'NBA LIVE TH • สกอร์สดและตารางอันดับ',
+                short_name: 'NBA LIVE TH',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#090d16',
+                theme_color: '#090d16',
+                icons: [{ src: iconUri, sizes: '512x512', type: 'image/svg+xml' }]
+            };
+            document.getElementById('pwa-manifest').href = 'data:application/manifest+json;utf8,' + encodeURIComponent(JSON.stringify(manifest));
+        })();
+
+        // =========================================================================
+        // 2. APPLICATION STATE & CONSTANTS
+        // =========================================================================
+        const STREAM_URL = 'https://www.liveleagues.me/basketball-sports-stream';
+        const CURRY_ESPN_ID = '3975';
+
+        const state = {
+            currentView: 'scores', // 'scores' | 'standings' | 'stream'
+            dateOffset: 0,
+            statusFilter: 'ALL',
+            searchQuery: '',
+            games: [],
+            gswGameDetail: null,
+            selectedGameId: null,
+            selectedGameDetail: null,
+            gameModalTab: 'boxscore', // 'boxscore' | 'pbp'
+            activeTeamTab: 'away',
+            rosterFilter: 'ALL', // 'ALL' | 'STARTERS' | 'ONCOURT'
+            sortBy: 'PTS',
+            sortDesc: true,
+            refreshIntervalSec: 15,
+            countdownSec: 15,
+            isPinnedGswCollapsed: false,
+            // Standings state
+            conferenceFilter: 'ALL', // 'ALL' | 'WEST' | 'EAST'
+            standingsLoaded: false,
+            standings: {
+                west: [],
+                east: []
+            }
+        };
+
+        let refreshTimer = null;
+
+        // =========================================================================
+        // 3. 3-TAB NAVIGATION SWITCHING
+        // =========================================================================
+        function switchMainView(viewName, focusGameId = null) {
+            state.currentView = viewName;
+
+            const views = {
+                scores: document.getElementById('view-scores'),
+                standings: document.getElementById('view-standings'),
+                stream: document.getElementById('view-stream')
+            };
+
+            const tabs = {
+                scores: document.getElementById('nav-tab-scores'),
+                standings: document.getElementById('nav-tab-standings'),
+                stream: document.getElementById('nav-tab-stream')
+            };
+
+            const inactiveClass = 'py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/70';
+            const activeClasses = {
+                scores: 'py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-hoop-orange text-white shadow',
+                standings: 'py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow',
+                stream: 'py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-red-600 text-white shadow'
+            };
+
+            Object.keys(views).forEach(k => {
+                if (k === viewName) {
+                    views[k].classList.remove('hidden');
+                    tabs[k].className = activeClasses[k];
+                } else {
+                    views[k].classList.add('hidden');
+                    tabs[k].className = inactiveClass;
+                }
+            });
+
+            if (focusGameId) {
+                state.selectedGameId = focusGameId;
+                const found = state.games.find(g => g.id === focusGameId);
+                if (found) state.selectedGameDetail = found;
+            }
+
+            if (viewName === 'standings') {
+                if (!state.standingsLoaded) {
+                    loadStandings(false);
+                } else {
+                    renderStandings();
+                }
+            } else if (viewName === 'stream') {
+                const iframe = document.getElementById('liveleagues-iframe');
+                if (!iframe.getAttribute('src')) {
+                    iframe.setAttribute('src', STREAM_URL);
+                }
+                renderStreamHeaderAndBelowScores();
+            } else {
+                renderScoresView();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function reloadStreamIframe() {
+            document.getElementById('liveleagues-iframe').setAttribute('src', STREAM_URL);
+        }
+
+        // =========================================================================
+        // 4. TEAM LOGO & PLAYER HEADSHOT HELPERS
+        // =========================================================================
+        function getTeamLogoUrl(abbr) {
+            if (!abbr) return '';
+            const map = { 'UTA': 'utah', 'NOP': 'no', 'NYK': 'ny', 'GSW': 'gs', 'SAS': 'sa', 'WAS': 'wsh' };
+            const code = (map[abbr.toUpperCase()] || abbr).toLowerCase();
+            return `https://a.espncdn.com/i/teamlogos/nba/500/${code}.png`;
+        }
+
+        function createFallbackLogoDataUri(abbr, bgHex = '#1e293b') {
+            const safe = (abbr || 'NBA').substring(0, 3).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="30" fill="${bgHex}" stroke="#f97316" stroke-width="3"/>
+                <text x="32" y="38" font-family="Arial, sans-serif" font-weight="bold" font-size="18" fill="#ffffff" text-anchor="middle">${safe}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        function getPlayerHeadshotUrl(player) {
+            if (!player) return createPlayerFallbackAvatar('NBA', '0');
+            if (player.headshot) return player.headshot;
+            if (player.espnId) return `https://a.espncdn.com/i/headshots/nba/players/full/${player.espnId}.png`;
+            return createPlayerFallbackAvatar(player.name, player.jersey);
+        }
+
+        function createPlayerFallbackAvatar(name, jersey = '0', bgHex = '#1e293b') {
+            const num = String(jersey || '0').replace('#', '').substring(0, 3);
+            const initials = (name || 'NB').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+                <rect width="96" height="96" rx="48" fill="${bgHex}"/>
+                <circle cx="48" cy="34" r="16" fill="#94a3b8"/>
+                <path d="M20 84c0-16 12-26 28-26s28 10 28 26" fill="#94a3b8"/>
+                <text x="48" y="88" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#ffffff" text-anchor="middle">#${num} ${initials}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // =========================================================================
+        // 5. ESPN NBA PUBLIC API: SCOREBOARD & GAME SUMMARY (ICT / UTC+7)
+        // =========================================================================
+        function getFormattedDateParam(offsetDays) {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkkTime = new Date(utcMs + (7 * 3600000));
+            bkkTime.setDate(bkkTime.getDate() + offsetDays);
+
+            const y = bkkTime.getFullYear();
+            const m = String(bkkTime.getMonth() + 1).padStart(2, '0');
+            const d = String(bkkTime.getDate()).padStart(2, '0');
+            return `${y}${m}${d}`;
+        }
+
+        function formatThaiTime(isoString) {
+            if (!isoString) return 'รอเวลา';
+            try {
+                const date = new Date(isoString);
+                return date.toLocaleTimeString('th-TH', {
+                    timeZone: 'Asia/Bangkok',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) + ' น.';
+            } catch (e) {
+                return 'รอเวลา';
+            }
+        }
+
+        function formatThaiDateShort(isoString) {
+            if (!isoString) return '';
+            try {
+                const date = new Date(isoString);
+                return date.toLocaleDateString('th-TH', {
+                    timeZone: 'Asia/Bangkok',
+                    day: 'numeric',
+                    month: 'short'
+                });
+            } catch (e) {
+                return '';
+            }
+        }
+
+        async function fetchEspnScoreboard() {
+            const baseUrl = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+            const url = state.dateOffset === 0
+                ? baseUrl
+                : `${baseUrl}?dates=${getFormattedDateParam(state.dateOffset)}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+
+            const events = data.events || [];
+            return events.map(ev => {
+                const comp = ev.competitions?.[0] || {};
+                const competitors = comp.competitors || [];
+                const homeComp = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
+                const awayComp = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
+
+                const statusState = ev.status?.type?.state || 'pre'; // 'pre' | 'in' | 'post'
+                let mappedStatus = 'UPCOMING';
+                if (statusState === 'in') mappedStatus = 'LIVE';
+                else if (statusState === 'post') mappedStatus = 'FINAL';
+
+                const parseTeam = (c) => {
+                    const t = c.team || {};
+                    const abbr = (t.abbreviation || 'NBA').toUpperCase();
+                    const linescores = (c.linescores || []).map(ls => Number(ls.value ?? ls.displayValue ?? 0));
+                    const record = c.records?.[0]?.summary || '';
+                    return {
+                        id: t.id || abbr,
+                        abbr,
+                        name: t.displayName || t.name || abbr,
+                        shortName: t.shortDisplayName || t.name || abbr,
+                        logo: t.logo || getTeamLogoUrl(abbr),
+                        score: Number(c.score ?? 0),
+                        linescores,
+                        record,
+                        winner: Boolean(c.winner)
+                    };
+                };
+
+                const parseLeaders = (c) => {
+                    const leadersArr = c.leaders || [];
+                    const result = [];
+                    leadersArr.forEach(cat => {
+                        const top = cat.leaders?.[0];
+                        if (top && top.athlete) {
+                            result.push({
+                                category: cat.shortDisplayName || cat.name || '',
+                                displayValue: top.displayValue || '',
+                                espnId: top.athlete.id || '',
+                                name: top.athlete.displayName || top.athlete.shortName || '',
+                                jersey: top.athlete.jersey || '',
+                                headshot: top.athlete.headshot || ''
+                            });
+                        }
+                    });
+                    return result;
+                };
+
+                const awayTeam = parseTeam(awayComp);
+                const homeTeam = parseTeam(homeComp);
+                const isGswGame = awayTeam.abbr === 'GSW' || homeTeam.abbr === 'GSW';
+
+                return {
+                    id: ev.id,
+                    date: ev.date,
+                    thaiTime: formatThaiTime(ev.date),
+                    thaiDate: formatThaiDateShort(ev.date),
+                    status: mappedStatus,
+                    statusDetail: ev.status?.type?.shortDetail || ev.status?.type?.detail || '',
+                    period: Number(ev.status?.period || 0),
+                    clock: ev.status?.displayClock || '',
+                    venue: comp.venue?.fullName || '',
+                    broadcast: comp.broadcasts?.[0]?.names?.[0] || '',
+                    away: awayTeam,
+                    home: homeTeam,
+                    awayLeaders: parseLeaders(awayComp),
+                    homeLeaders: parseLeaders(homeComp),
+                    isGswGame,
+                    boxScore: null,
+                    plays: []
+                };
+            });
+        }
+
+        async function fetchGameSummary(gameId) {
+            if (!gameId) return null;
+            try {
+                const url = `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${gameId}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`Summary HTTP ${res.status}`);
+                const data = await res.json();
+
+                const boxPlayers = data.boxscore?.players || [];
+                const parsedTeams = {};
+
+                boxPlayers.forEach(teamBlock => {
+                    const abbr = (teamBlock.team?.abbreviation || '').toUpperCase();
+                    const statBlock = teamBlock.statistics?.[0] || {};
+                    const labels = (statBlock.labels || []).map(l => l.toUpperCase());
+                    const athletes = statBlock.athletes || [];
+
+                    const idx = {
+                        MIN: labels.indexOf('MIN'),
+                        FG: labels.indexOf('FG'),
+                        THREE: labels.indexOf('3PT'),
+                        FT: labels.indexOf('FT'),
+                        OREB: labels.indexOf('OREB'),
+                        DREB: labels.indexOf('DREB'),
+                        REB: labels.indexOf('REB'),
+                        AST: labels.indexOf('AST'),
+                        STL: labels.indexOf('STL'),
+                        BLK: labels.indexOf('BLK'),
+                        TO: labels.indexOf('TO'),
+                        PF: labels.indexOf('PF'),
+                        PLUSMINUS: labels.indexOf('+/-'),
+                        PTS: labels.indexOf('PTS')
+                    };
+
+                    parsedTeams[abbr] = athletes.map(entry => {
+                        const ath = entry.athlete || {};
+                        const s = entry.stats || [];
+                        const getStat = (i, fallback = '0') => (i >= 0 && s[i] !== undefined ? s[i] : fallback);
+                        const minStr = getStat(idx.MIN, '0');
+                        const minNum = parseInt(minStr, 10) || 0;
+
+                        return {
+                            espnId: ath.id || '',
+                            name: ath.displayName || ath.shortName || 'Player',
+                            shortName: ath.shortName || ath.displayName || 'Player',
+                            jersey: ath.jersey || '',
+                            position: ath.position?.abbreviation || '',
+                            headshot: ath.headshot?.href || ath.headshot || '',
+                            starter: Boolean(entry.starter),
+                            active: Boolean(entry.active),
+                            didNotPlay: Boolean(entry.didNotPlay),
+                            reason: entry.reason || '',
+                            teamAbbr: abbr,
+                            MIN: minStr,
+                            minNum,
+                            PTS: Number(getStat(idx.PTS, 0)) || 0,
+                            REB: Number(getStat(idx.REB, 0)) || 0,
+                            AST: Number(getStat(idx.AST, 0)) || 0,
+                            STL: Number(getStat(idx.STL, 0)) || 0,
+                            BLK: Number(getStat(idx.BLK, 0)) || 0,
+                            TO: Number(getStat(idx.TO, 0)) || 0,
+                            PF: Number(getStat(idx.PF, 0)) || 0,
+                            FG: getStat(idx.FG, '0-0'),
+                            THREE: getStat(idx.THREE, '0-0'),
+                            FT: getStat(idx.FT, '0-0'),
+                            PLUSMINUS: getStat(idx.PLUSMINUS, '0')
+                        };
+                    });
+                });
+
+                // Parse Play-by-Play
+                const rawPlays = data.plays || [];
+                const teamMapById = {};
+                (data.header?.competitions?.[0]?.competitors || []).forEach(c => {
+                    if (c.team?.id) {
+                        teamMapById[String(c.team.id)] = {
+                            abbr: (c.team.abbreviation || '').toUpperCase(),
+                            logo: c.team.logos?.[0]?.href || getTeamLogoUrl(c.team.abbreviation)
+                        };
+                    }
+                });
+
+                const parsedPlays = rawPlays.slice(-40).reverse().map(p => {
+                    const tId = String(p.team?.id || '');
+                    const teamInfo = teamMapById[tId] || { abbr: '', logo: '' };
+                    const participantAth = p.participants?.[0]?.athlete || null;
+                    return {
+                        id: p.id || Math.random().toString(36),
+                        period: p.period?.displayValue || `Q${p.period?.number || ''}`,
+                        clock: p.clock?.displayValue || '',
+                        text: p.text || '',
+                        awayScore: p.awayScore ?? '',
+                        homeScore: p.homeScore ?? '',
+                        scoringPlay: Boolean(p.scoringPlay),
+                        teamAbbr: teamInfo.abbr,
+                        teamLogo: teamInfo.logo,
+                        athlete: participantAth ? {
+                            espnId: participantAth.id || '',
+                            name: participantAth.displayName || '',
+                            jersey: participantAth.jersey || '',
+                            headshot: participantAth.headshot?.href || participantAth.headshot || ''
+                        } : null
+                    };
+                });
+
+                return {
+                    teams: parsedTeams,
+                    plays: parsedPlays
+                };
+            } catch (err) {
+                console.warn('Summary fetch error:', err);
+                return null;
+            }
+        }
+
+        // =========================================================================
+        // 6. ESPN NBA STANDINGS API (WESTERN & EASTERN CONFERENCES)
+        // =========================================================================
+        async function loadStandings(forceSpin = false) {
+            const icon = document.getElementById('standings-refresh-icon');
+            if (forceSpin && icon) icon.classList.add('animate-spin');
+
+            try {
+                const url = 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`Standings HTTP ${res.status}`);
+                const data = await res.json();
+
+                const parseConferenceEntries = (confNode) => {
+                    const entries = confNode?.standings?.entries || [];
+                    const parsed = entries.map(entry => {
+                        const team = entry.team || {};
+                        const abbr = (team.abbreviation || '').toUpperCase();
+                        const statsMap = {};
+                        (entry.stats || []).forEach(st => {
+                            statsMap[st.name] = st.displayValue ?? st.value ?? '-';
+                            if (st.shortDisplayName) {
+                                statsMap[st.shortDisplayName] = st.displayValue ?? st.value ?? '-';
+                            }
+                        });
+
+                        const wins = Number(statsMap.wins ?? 0);
+                        const losses = Number(statsMap.losses ?? 0);
+                        const winPct = statsMap.winPercent || (wins + losses > 0 ? (wins / (wins + losses)).toFixed(3).replace(/^0/, '') : '.000');
+
+                        return {
+                            id: team.id || abbr,
+                            abbr,
+                            name: team.displayName || team.name || abbr,
+                            shortName: team.shortDisplayName || team.name || abbr,
+                            logo: team.logos?.[0]?.href || getTeamLogoUrl(abbr),
+                            seed: Number(statsMap.playoffSeed || 0),
+                            wins,
+                            losses,
+                            winPct,
+                            gb: statsMap.gamesBehind ?? '-',
+                            home: statsMap.Home || statsMap.home || '-',
+                            away: statsMap.Road || statsMap.away || '-',
+                            l10: statsMap['Last Ten Games'] || statsMap.L10 || '-',
+                            streak: statsMap.streak || '-'
+                        };
+                    });
+
+                    // Sort by playoffSeed if available, else winPct desc
+                    parsed.sort((a, b) => {
+                        if (a.seed && b.seed) return a.seed - b.seed;
+                        return parseFloat(b.winPct) - parseFloat(a.winPct);
+                    });
+
+                    return parsed;
+                };
+
+                const children = data.children || [];
+                const westNode = children.find(c => (c.name || c.abbreviation || '').toLowerCase().includes('west'));
+                const eastNode = children.find(c => (c.name || c.abbreviation || '').toLowerCase().includes('east'));
+
+                state.standings.west = parseConferenceEntries(westNode);
+                state.standings.east = parseConferenceEntries(eastNode);
+                state.standingsLoaded = true;
+                renderStandings();
+            } catch (err) {
+                console.error('Standings fetch failed:', err);
+                document.getElementById('standings-container').innerHTML = `
+                    <div class="col-span-full bg-court-900 border border-red-500/40 rounded-2xl p-6 text-center space-y-2">
+                        <p class="text-sm font-bold text-red-400">ไม่สามารถโหลดตารางอันดับได้ในขณะนี้</p>
+                        <button onclick="loadStandings(true)" class="px-4 py-2 rounded-xl bg-hoop-orange text-white text-xs font-bold">ลองใหม่อีกครั้ง</button>
+                    </div>
+                `;
+            } finally {
+                if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 400);
+            }
+        }
+
+        function setConferenceFilter(conf) {
+            state.conferenceFilter = conf;
+            ['ALL', 'WEST', 'EAST'].forEach(c => {
+                const btn = document.getElementById(`conf-btn-${c}`);
+                if (!btn) return;
+                if (c === conf) {
+                    btn.className = 'conf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-hoop-orange text-white shadow transition';
+                } else {
+                    btn.className = 'conf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                }
+            });
+            renderStandings();
+        }
+
+        function renderStandings() {
+            const container = document.getElementById('standings-container');
+            if (!container) return;
+
+            if (state.conferenceFilter === 'ALL') {
+                container.className = 'grid grid-cols-1 xl:grid-cols-2 gap-5 items-start';
+                container.innerHTML =
+                    renderConferenceTable('ฝั่งตะวันตก (Western Conference)', 'WEST', state.standings.west, 'from-blue-600/25 to-court-900', 'text-sky-400') +
+                    renderConferenceTable('ฝั่งตะวันออก (Eastern Conference)', 'EAST', state.standings.east, 'from-red-600/25 to-court-900', 'text-rose-400');
+            } else if (state.conferenceFilter === 'WEST') {
+                container.className = 'grid grid-cols-1 gap-5 items-start';
+                container.innerHTML = renderConferenceTable('ฝั่งตะวันตก (Western Conference)', 'WEST', state.standings.west, 'from-blue-600/25 to-court-900', 'text-sky-400');
+            } else {
+                container.className = 'grid grid-cols-1 gap-5 items-start';
+                container.innerHTML = renderConferenceTable('ฝั่งตะวันออก (Eastern Conference)', 'EAST', state.standings.east, 'from-red-600/25 to-court-900', 'text-rose-400');
+            }
+        }
+
+        function renderConferenceTable(title, code, teams, headerGrad, accentText) {
+            if (!teams || teams.length === 0) {
+                return `
+                    <div class="bg-court-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
+                        กำลังโหลดข้อมูล ${title}...
+                    </div>
+                `;
+            }
+
+            const rowsHtml = teams.map((t, idx) => {
+                const rank = t.seed || (idx + 1);
+                const isGsw = t.abbr === 'GSW';
+
+                let rankBadgeClass = 'bg-slate-800 text-slate-400 border-slate-700';
+                if (rank <= 6) rankBadgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+                else if (rank <= 10) rankBadgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+
+                const rowHighlight = isGsw
+                    ? 'bg-gsw-blue/30 hover:bg-gsw-blue/40 border-y-2 border-gsw-gold/60'
+                    : 'hover:bg-slate-800/50 border-b border-slate-800/70';
+
+                const stickyBg = isGsw ? 'bg-[#132b5e]' : 'bg-court-900';
+                const streakColor = String(t.streak).startsWith('W')
+                    ? 'text-emerald-400'
+                    : (String(t.streak).startsWith('L') ? 'text-rose-400' : 'text-slate-300');
+
+                const dividerRow = (rank === 6 || rank === 10)
+                    ? `<tr><td colspan="9" class="p-0"><div class="h-0.5 ${rank === 6 ? 'bg-emerald-500/40' : 'bg-amber-500/40'}"></div></td></tr>`
+                    : '';
+
+                return `
+                    <tr class="${rowHighlight} transition">
+                        <td class="sticky left-0 z-10 ${stickyBg} py-2.5 pl-3 pr-2">
+                            <div class="flex items-center gap-2 min-w-[155px] sm:min-w-[190px]">
+                                <span class="w-5 h-5 rounded-md border ${rankBadgeClass} font-mono font-bold text-[11px] flex items-center justify-center shrink-0 tabular-nums">${rank}</span>
+                                <img src="${escapeHtml(t.logo)}" onerror="this.src='${createFallbackLogoDataUri(t.abbr)}'" alt="${escapeHtml(t.abbr)}" class="w-6 h-6 object-contain shrink-0">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-bold ${isGsw ? 'text-gsw-gold' : 'text-white'} truncate">${escapeHtml(t.shortName)}</span>
+                                        ${isGsw ? '<span class="px-1.5 py-0.2 rounded bg-gsw-gold text-court-950 font-extrabold text-[9px] shrink-0">📌 GSW</span>' : ''}
+                                    </div>
+                                    <span class="text-[10px] text-slate-400 sm:hidden">${escapeHtml(t.abbr)}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs font-bold text-white tabular-nums">${t.wins}</td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs text-slate-300 tabular-nums">${t.losses}</td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs font-bold text-hoop-amber tabular-nums">${escapeHtml(t.winPct)}</td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs text-slate-400 tabular-nums">${escapeHtml(String(t.gb))}</td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(t.home)}</td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(t.away)}</td>
+                        <td class="py-2.5 px-2 text-center font-mono text-xs text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(t.l10)}</td>
+                        <td class="py-2.5 pl-2 pr-3 text-center font-mono text-xs font-bold ${streakColor} tabular-nums">${escapeHtml(t.streak)}</td>
+                    </tr>
+                    ${dividerRow}
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-court-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="px-4 py-3 bg-gradient-to-r ${headerGrad} border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-court-950/80 ${accentText} border border-slate-700">${code}</span>
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">${title}</h3>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-semibold">${teams.length} ทีม</span>
+                    </div>
+
+                    <div class="overflow-x-auto scroll-touch">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-court-950/90 border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase">
+                                    <th class="sticky left-0 z-10 bg-court-950 py-2.5 pl-3 pr-2">ทีม (Team)</th>
+                                    <th class="py-2.5 px-2 text-center">W</th>
+                                    <th class="py-2.5 px-2 text-center">L</th>
+                                    <th class="py-2.5 px-2 text-center">PCT</th>
+                                    <th class="py-2.5 px-2 text-center">GB</th>
+                                    <th class="py-2.5 px-2 text-center">HOME</th>
+                                    <th class="py-2.5 px-2 text-center">AWAY</th>
+                                    <th class="py-2.5 px-2 text-center">L10</th>
+                                    <th class="py-2.5 pl-2 pr-3 text-center">STRK</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. PINNED GSW & STEPHEN CURRY (#30) HUB
+        // =========================================================================
+        function togglePinnedGsw() {
+            state.isPinnedGswCollapsed = !state.isPinnedGswCollapsed;
+            const body = document.getElementById('pinned-gsw-body');
+            const label = document.getElementById('toggle-gsw-label');
+            if (state.isPinnedGswCollapsed) {
+                body.classList.add('hidden');
+                label.textContent = 'ขยายการ์ด';
+            } else {
+                body.classList.remove('hidden');
+                label.textContent = 'ย่อการ์ด';
+            }
+        }
+
+        async function updatePinnedGswData() {
+            const gswGame = state.games.find(g => g.isGswGame);
+            if (gswGame) {
+                if (gswGame.status !== 'UPCOMING' && !gswGame.boxScore) {
+                    const summary = await fetchGameSummary(gswGame.id);
+                    if (summary) {
+                        gswGame.boxScore = summary.teams;
+                        gswGame.plays = summary.plays;
+                    }
+                }
+                state.gswGameDetail = gswGame;
+            } else {
+                state.gswGameDetail = null;
+            }
+            renderPinnedGswCard();
+        }
+
+        function renderPinnedGswCard() {
+            const container = document.getElementById('pinned-gsw-body');
+            if (!container) return;
+
+            const curryFallbackPlayer = {
+                espnId: CURRY_ESPN_ID,
+                name: 'Stephen Curry',
+                shortName: 'S. Curry',
+                jersey: '30',
+                position: 'PG',
+                teamAbbr: 'GSW',
+                headshot: `https://a.espncdn.com/i/headshots/nba/players/full/${CURRY_ESPN_ID}.png`,
+                starter: true,
+                active: true,
+                MIN: '-',
+                PTS: '-',
+                REB: '-',
+                AST: '-',
+                STL: '-',
+                BLK: '-',
+                TO: '-',
+                FG: '-',
+                THREE: '-',
+                FT: '-',
+                PLUSMINUS: '-'
+            };
+
+            const game = state.gswGameDetail;
+
+            if (!game) {
+                container.innerHTML = `
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="relative shrink-0">
+                                <img src="${getPlayerHeadshotUrl(curryFallbackPlayer)}" onerror="this.src='${createPlayerFallbackAvatar('Stephen Curry', '30', '#1D428A')}'" alt="Stephen Curry" class="w-16 h-16 rounded-2xl object-cover bg-gsw-blue/40 border-2 border-gsw-gold shadow-lg">
+                                <span class="absolute -bottom-1.5 -right-1.5 px-1.5 py-0.5 rounded-md bg-gsw-gold text-court-950 font-mono font-extrabold text-[10px]">#30</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <img src="${getTeamLogoUrl('GSW')}" onerror="this.src='${createFallbackLogoDataUri('GSW', '#1D428A')}'" alt="GSW" class="w-5 h-5 object-contain">
+                                    <span class="text-xs font-bold text-gsw-gold uppercase tracking-wider">Golden State Warriors</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Stephen Curry</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">ไม่มีโปรแกรมแข่งของ GSW ในวันที่เลือก • กดดูอันดับในสายตะวันตกหรือดูถ่ายทอดสดได้ทันที</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                            <button onclick="switchMainView('standings')" class="px-3.5 py-2 rounded-xl bg-gsw-blue hover:bg-blue-700 text-white border border-gsw-gold/40 text-xs font-bold transition">
+                                เช็กอันดับ GSW
+                            </button>
+                            <button onclick="switchMainView('stream')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                                <span>ดูถ่ายทอดสด</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Find Stephen Curry in GSW boxScore if available
+            const gswRoster = game.boxScore?.GSW || [];
+            const curryLive = gswRoster.find(p => String(p.espnId) === CURRY_ESPN_ID || p.name.toLowerCase().includes('curry')) || curryFallbackPlayer;
+            const hasLiveStats = curryLive.PTS !== '-';
+
+            // Latest Curry play if available
+            const curryPlay = (game.plays || []).find(pl => pl.text.toLowerCase().includes('curry'));
+
+            let statusPill = `<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">เริ่ม ${escapeHtml(game.thaiTime)}</span>`;
+            if (game.status === 'LIVE') {
+                statusPill = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold"><span class="w-2 h-2 rounded-full bg-white animate-ping"></span>LIVE • ${escapeHtml(game.statusDetail)}</span>`;
+            } else if (game.status === 'FINAL') {
+                statusPill = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">จบเกม • ${escapeHtml(game.statusDetail)}</span>`;
+            }
+
+            const renderTeamRow = (team) => {
+                const isGsw = team.abbr === 'GSW';
+                return `
+                    <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl ${isGsw ? 'bg-gsw-blue/40 border border-gsw-gold/40' : 'bg-court-950/60'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${escapeHtml(team.logo)}" onerror="this.src='${createFallbackLogoDataUri(team.abbr)}'" alt="${escapeHtml(team.abbr)}" class="w-7 h-7 object-contain shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-extrabold ${isGsw ? 'text-gsw-gold' : 'text-white'} truncate">${escapeHtml(team.shortName)}</span>
+                                    ${team.record ? `<span class="text-[11px] text-slate-400 font-mono">(${escapeHtml(team.record)})</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="text-xl sm:text-2xl font-mono font-extrabold ${isGsw ? 'text-gsw-gold' : 'text-white'} tabular-nums">
+                            ${game.status === 'UPCOMING' ? '-' : team.score}
+                        </span>
+                    </div>
+                `;
+            };
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <!-- Left: GSW Matchup Scoreboard -->
+                    <div class="lg:col-span-5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            ${statusPill}
+                            <span class="text-[11px] text-slate-400 truncate">${escapeHtml(game.venue || 'NBA Arena')}</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${renderTeamRow(game.away)}
+                            ${renderTeamRow(game.home)}
+                        </div>
+                    </div>
+
+                    <!-- Middle: Stephen Curry (#30) Real-Time Stats -->
+                    <div class="lg:col-span-5 bg-court-950/80 border border-gsw-gold/30 rounded-2xl p-3">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <div onclick="openPlayerModalByObj('GSW', '${CURRY_ESPN_ID}')" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
+                                <div class="relative shrink-0">
+                                    <img src="${getPlayerHeadshotUrl(curryLive)}" onerror="this.src='${createPlayerFallbackAvatar('Stephen Curry', '30', '#1D428A')}'" alt="Stephen Curry" class="w-12 h-12 rounded-xl object-cover bg-gsw-blue/40 border border-gsw-gold group-hover:scale-105 transition">
+                                    <span class="absolute -bottom-1 -right-1 px-1 rounded bg-gsw-gold text-court-950 font-mono font-extrabold text-[9px]">#30</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs sm:text-sm font-extrabold text-white group-hover:text-gsw-gold transition truncate">Stephen Curry</span>
+                                        ${curryLive.active && game.status === 'LIVE' ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-bold">ในสนาม</span>' : ''}
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">${hasLiveStats ? `ลงเล่น ${escapeHtml(curryLive.MIN)} นาที • FG ${escapeHtml(curryLive.FG)}` : 'รอเริ่มการแข่งขัน'}</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-gsw-gold bg-gsw-blue/50 px-2 py-0.5 rounded-full border border-gsw-gold/30 shrink-0">CURRY TRACKER</span>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-1.5 text-center">
+                            <div class="bg-court-900 rounded-xl py-1.5 px-1 border border-slate-800">
+                                <div class="text-[10px] text-slate-400 font-bold">PTS</div>
+                                <div class="text-sm sm:text-base font-mono font-extrabold text-gsw-gold tabular-nums">${curryLive.PTS}</div>
+                            </div>
+                            <div class="bg-court-900 rounded-xl py-1.5 px-1 border border-slate-800">
+                                <div class="text-[10px] text-slate-400 font-bold">3PT</div>
+                                <div class="text-xs sm:text-sm font-mono font-bold text-white tabular-nums mt-0.5">${escapeHtml(curryLive.THREE)}</div>
+                            </div>
+                            <div class="bg-court-900 rounded-xl py-1.5 px-1 border border-slate-800">
+                                <div class="text-[10px] text-slate-400 font-bold">AST</div>
+                                <div class="text-sm sm:text-base font-mono font-bold text-white tabular-nums">${curryLive.AST}</div>
+                            </div>
+                            <div class="bg-court-900 rounded-xl py-1.5 px-1 border border-slate-800">
+                                <div class="text-[10px] text-slate-400 font-bold">REB</div>
+                                <div class="text-sm sm:text-base font-mono font-bold text-white tabular-nums">${curryLive.REB}</div>
+                            </div>
+                            <div class="bg-court-900 rounded-xl py-1.5 px-1 border border-slate-800">
+                                <div class="text-[10px] text-slate-400 font-bold">+/-</div>
+                                <div class="text-sm sm:text-base font-mono font-bold text-emerald-400 tabular-nums">${escapeHtml(String(curryLive.PLUSMINUS))}</div>
+                            </div>
+                        </div>
+
+                        ${curryPlay ? `
+                            <div class="mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-300 truncate">
+                                <span class="text-gsw-gold font-bold">ล่าสุด (${escapeHtml(curryPlay.period)} ${escapeHtml(curryPlay.clock)}):</span> ${escapeHtml(curryPlay.text)}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Right: Quick Action Buttons -->
+                    <div class="lg:col-span-2 flex flex-row lg:flex-col gap-2">
+                        <button onclick="openGameCenter('${game.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-gsw-gold hover:bg-amber-300 text-court-950 font-extrabold text-xs shadow transition text-center">
+                            Box Score &amp; สถิติ
+                        </button>
+                        <button onclick="switchMainView('stream', '${game.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow transition flex items-center justify-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                            <span>ดูถ่ายทอดสด</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 8. SCOREBOARD RENDERING & FILTERING
+        // =========================================================================
+        function selectDateOffset(offset) {
+            state.dateOffset = offset;
+            [-1, 0, 1].forEach(d => {
+                const btn = document.getElementById(`date-btn-${d}`);
+                if (!btn) return;
+                if (d === offset) {
+                    btn.className = 'date-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow transition';
+                } else {
+                    btn.className = 'date-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                }
+            });
+            const labels = { '-1': 'เมื่อวาน', '0': 'วันนี้', '1': 'พรุ่งนี้' };
+            document.getElementById('selected-date-label').textContent = labels[String(offset)] || 'วันนี้';
+            refreshAllData();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            ['ALL', 'LIVE', 'UPCOMING', 'FINAL'].forEach(st => {
+                const pill = document.getElementById(`filter-${st}`);
+                if (!pill) return;
+                if (st === status) {
+                    pill.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-hoop-orange text-white transition shrink-0';
+                } else {
+                    pill.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-court-950 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-1.5 shrink-0';
+                }
+            });
+            renderScoresView();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (state.searchQuery) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderScoresView();
+        }
+
+        function clearSearch() {
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderScoresView();
+        }
+
+        function getFilteredGames() {
+            let list = [...state.games];
+
+            if (state.statusFilter !== 'ALL') {
+                list = list.filter(g => g.status === state.statusFilter);
+            }
+
+            if (state.searchQuery) {
+                const q = state.searchQuery;
+                list = list.filter(g => {
+                    const teamMatch =
+                        g.away.name.toLowerCase().includes(q) ||
+                        g.away.abbr.toLowerCase().includes(q) ||
+                        g.home.name.toLowerCase().includes(q) ||
+                        g.home.abbr.toLowerCase().includes(q);
+                    const leaderMatch =
+                        g.awayLeaders.some(l => l.name.toLowerCase().includes(q)) ||
+                        g.homeLeaders.some(l => l.name.toLowerCase().includes(q));
+                    return teamMatch || leaderMatch;
+                });
+            }
+
+            // Sort: Pin GSW first, then LIVE, then UPCOMING (by time), then FINAL
+            const statusOrder = { LIVE: 0, UPCOMING: 1, FINAL: 2 };
+            list.sort((a, b) => {
+                if (a.isGswGame && !b.isGswGame) return -1;
+                if (!a.isGswGame && b.isGswGame) return 1;
+                const sa = statusOrder[a.status] ?? 3;
+                const sb = statusOrder[b.status] ?? 3;
+                if (sa !== sb) return sa - sb;
+                return new Date(a.date).getTime() - new Date(b.date).getTime();
+            });
+
+            return list;
+        }
+
+        function renderScoresView() {
+            const allCount = state.games.length;
+            const liveCount = state.games.filter(g => g.status === 'LIVE').length;
+            const upCount = state.games.filter(g => g.status === 'UPCOMING').length;
+            const finCount = state.games.filter(g => g.status === 'FINAL').length;
+
+            document.getElementById('count-ALL').textContent = allCount;
+            document.getElementById('count-LIVE').textContent = liveCount;
+            document.getElementById('count-UPCOMING').textContent = upCount;
+            document.getElementById('count-FINAL').textContent = finCount;
+            document.getElementById('total-games-badge').textContent = `ทั้งหมด ${allCount} คู่`;
+
+            const grid = document.getElementById('scoreboard-grid');
+            const filtered = getFilteredGames();
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-court-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+                        <p class="text-sm font-bold text-slate-200">ไม่พบคู่แข่งขันที่ตรงกับเงื่อนไข</p>
+                        <p class="text-xs text-slate-400">ลองเปลี่ยนตัวกรองสถานะ หรือเลือกวันแข่งขันอื่น (เมื่อวาน / วันนี้ / พรุ่งนี้)</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(game => renderGameCard(game)).join('');
+        }
+
+        function renderGameCard(game) {
+            const isGsw = game.isGswGame;
+            const cardBorder = isGsw
+                ? 'border-2 border-gsw-gold/80 bg-gradient-to-b from-gsw-dark/60 to-court-900'
+                : (game.status === 'LIVE' ? 'border border-red-500/50 bg-court-900' : 'border border-slate-800 bg-court-900');
+
+            let badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-bold">${escapeHtml(game.thaiTime)}</span>`;
+            if (game.status === 'LIVE') {
+                badgeHtml = `
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-600/20 text-red-400 border border-red-500/40 text-[11px] font-extrabold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                        LIVE • ${escapeHtml(game.statusDetail)}
+                    </span>
+                `;
+            } else if (game.status === 'FINAL') {
+                badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[11px] font-bold">${escapeHtml(game.statusDetail || 'จบเกม')}</span>`;
+            }
+
+            const renderTeamLine = (team, isLeading) => {
+                const scoreClass = game.status === 'UPCOMING'
+                    ? 'text-slate-500'
+                    : (isLeading ? 'text-white font-extrabold' : 'text-slate-400 font-bold');
+
+                return `
+                    <div class="flex items-center justify-between gap-2 py-1.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${escapeHtml(team.logo)}" onerror="this.src='${createFallbackLogoDataUri(team.abbr)}'" alt="${escapeHtml(team.abbr)}" class="w-7 h-7 object-contain shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-bold ${team.abbr === 'GSW' ? 'text-gsw-gold' : 'text-slate-100'} truncate">${escapeHtml(team.shortName)}</span>
+                                    ${team.record ? `<span class="text-[10px] text-slate-500 font-mono shrink-0">${escapeHtml(team.record)}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${team.linescores.length > 0 ? `
+                                <div class="hidden sm:flex items-center gap-1 text-[10px] font-mono text-slate-400 tabular-nums">
+                                    ${team.linescores.map(q => `<span class="w-5 text-center">${q}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            <span class="w-10 text-right font-mono text-lg sm:text-xl ${scoreClass} tabular-nums">
+                                ${game.status === 'UPCOMING' ? '-' : team.score}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const awayLeading = game.away.score > game.home.score;
+            const homeLeading = game.home.score > game.away.score;
+
+            // Top point leaders preview with headshots
+            const awayPtsLeader = game.awayLeaders[0];
+            const homePtsLeader = game.homeLeaders[0];
+            const leadersHtml = (awayPtsLeader || homePtsLeader) ? `
+                <div class="mt-2.5 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-2">
+                    ${awayPtsLeader ? `
+                        <div class="flex items-center gap-2 bg-court-950/70 rounded-xl p-1.5 min-w-0">
+                            <img src="${getPlayerHeadshotUrl(awayPtsLeader)}" onerror="this.src='${createPlayerFallbackAvatar(awayPtsLeader.name, awayPtsLeader.jersey)}'" alt="${escapeHtml(awayPtsLeader.name)}" class="w-7 h-7 rounded-lg object-cover bg-slate-800 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold text-slate-200 truncate">${escapeHtml(awayPtsLeader.name)}</div>
+                                <div class="text-[10px] font-mono text-hoop-amber font-semibold truncate">${escapeHtml(awayPtsLeader.displayValue)}</div>
+                            </div>
+                        </div>
+                    ` : '<div></div>'}
+                    ${homePtsLeader ? `
+                        <div class="flex items-center gap-2 bg-court-950/70 rounded-xl p-1.5 min-w-0">
+                            <img src="${getPlayerHeadshotUrl(homePtsLeader)}" onerror="this.src='${createPlayerFallbackAvatar(homePtsLeader.name, homePtsLeader.jersey)}'" alt="${escapeHtml(homePtsLeader.name)}" class="w-7 h-7 rounded-lg object-cover bg-slate-800 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold text-slate-200 truncate">${escapeHtml(homePtsLeader.name)}</div>
+                                <div class="text-[10px] font-mono text-hoop-amber font-semibold truncate">${escapeHtml(homePtsLeader.displayValue)}</div>
+                            </div>
+                        </div>
+                    ` : '<div></div>'}
+                </div>
+            ` : '';
+
+            return `
+                <article class="${cardBorder} rounded-2xl p-3.5 sm:p-4 shadow-lg hover:border-slate-600 transition flex flex-col justify-between">
+                    <div>
+                        <!-- Top Status & Pinned Tag -->
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-1.5">
+                                ${isGsw ? '<span class="px-1.5 py-0.5 rounded bg-gsw-gold text-court-950 font-extrabold text-[10px]">📌 GSW</span>' : ''}
+                                ${badgeHtml}
+                            </div>
+                            <span class="text-[10px] text-slate-500 truncate">${escapeHtml(game.thaiDate)}</span>
+                        </div>
+
+                        <!-- Separated Team Score Rows -->
+                        <div class="divide-y divide-slate-800/70">
+                            ${renderTeamLine(game.away, awayLeading)}
+                            ${renderTeamLine(game.home, homeLeading)}
+                        </div>
+
+                        ${leadersHtml}
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-2">
+                        <button onclick="openGameCenter('${game.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-hoop-orange text-slate-100 hover:text-white text-xs font-bold transition text-center">
+                            สถิติผู้เล่น &amp; Box Score
+                        </button>
+                        <button onclick="switchMainView('stream', '${game.id}')" class="py-2 px-3 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold transition shrink-0">
+                            ดูสด
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderStreamHeaderAndBelowScores() {
+            const headerEl = document.getElementById('stream-header-matchup');
+            const focusedGame = state.selectedGameDetail || state.games.find(g => g.isGswGame) || state.games.find(g => g.status === 'LIVE');
+            if (headerEl) {
+                headerEl.textContent = focusedGame
+                    ? `ถ่ายทอดสด NBA: ${focusedGame.away.shortName} @ ${focusedGame.home.shortName} (${focusedGame.status === 'UPCOMING' ? focusedGame.thaiTime : `${focusedGame.away.score} - ${focusedGame.home.score}`})`
+                    : 'ถ่ายทอดสด NBA (LiveLeagues)';
+            }
+
+            const grid = document.getElementById('below-stream-scores-grid');
+            if (!grid) return;
+
+            if (state.games.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-court-900 p-4 rounded-xl border border-slate-800">ไม่มีข้อมูลโปรแกรมแข่งในวันนี้</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.games.map(g => `
+                <div onclick="openGameCenter('${g.id}')" class="cursor-pointer bg-court-900 hover:bg-court-800 border ${g.isGswGame ? 'border-gsw-gold/60' : 'border-slate-800'} rounded-xl p-3 transition flex items-center justify-between gap-3">
+                    <div class="space-y-1.5 min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img src="${escapeHtml(g.away.logo)}" onerror="this.src='${createFallbackLogoDataUri(g.away.abbr)}'" class="w-5 h-5 object-contain shrink-0">
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(g.away.shortName)}</span>
+                            </div>
+                            <span class="font-mono text-sm font-extrabold text-white tabular-nums">${g.status === 'UPCOMING' ? '-' : g.away.score}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img src="${escapeHtml(g.home.logo)}" onerror="this.src='${createFallbackLogoDataUri(g.home.abbr)}'" class="w-5 h-5 object-contain shrink-0">
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(g.home.shortName)}</span>
+                            </div>
+                            <span class="font-mono text-sm font-extrabold text-white tabular-nums">${g.status === 'UPCOMING' ? '-' : g.home.score}</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 pl-2 border-l border-slate-800">
+                        <div class="text-[10px] font-bold ${g.status === 'LIVE' ? 'text-red-400' : 'text-slate-400'}">${g.status === 'LIVE' ? '● LIVE' : escapeHtml(g.thaiTime)}</div>
+                        <div class="text-[10px] text-hoop-orange font-semibold mt-1">Box Score →</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 9. GAME CENTER MODAL (BOX SCORE, GAME LEADERS & PLAY-BY-PLAY)
+        // =========================================================================
+        async function openGameCenter(gameId) {
+            const game = state.games.find(g => g.id === gameId);
+            if (!game) return;
+
+            state.selectedGameId = gameId;
+            state.selectedGameDetail = game;
+            state.gameModalTab = 'boxscore';
+            state.activeTeamTab = game.away.abbr === 'GSW' ? 'away' : (game.home.abbr === 'GSW' ? 'home' : 'away');
+
+            const modal = document.getElementById('game-center-modal');
+            modal.classList.remove('hidden');
+            renderGameCenterModal(true);
+
+            const summary = await fetchGameSummary(gameId);
+            if (summary) {
+                game.boxScore = summary.teams;
+                game.plays = summary.plays;
+            }
+            renderGameCenterModal(false);
+        }
+
+        function closeGameCenterModal(event) {
+            if (event && event.target !== document.getElementById('game-center-modal')) return;
+            document.getElementById('game-center-modal').classList.add('hidden');
+            state.selectedGameId = null;
+        }
+
+        function switchGameModalTab(tab) {
+            state.gameModalTab = tab;
+            renderGameCenterModal(false);
+        }
+
+        function switchBoxScoreTeam(side) {
+            state.activeTeamTab = side;
+            renderGameCenterModal(false);
+        }
+
+        function setRosterFilter(filter) {
+            state.rosterFilter = filter;
+            renderGameCenterModal(false);
+        }
+
+        function sortBoxScoreBy(col) {
+            if (state.sortBy === col) {
+                state.sortDesc = !state.sortDesc;
+            } else {
+                state.sortBy = col;
+                state.sortDesc = true;
+            }
+            renderGameCenterModal(false);
+        }
+
+        function renderGameCenterModal(isLoading) {
+            const card = document.getElementById('game-center-modal-card');
+            const game = state.selectedGameDetail;
+            if (!card || !game) return;
+
+            const activeTeam = state.activeTeamTab === 'away' ? game.away : game.home;
+            const roster = (game.boxScore && game.boxScore[activeTeam.abbr]) || [];
+
+            // Quarter columns
+            const maxPeriods = Math.max(4, game.away.linescores.length, game.home.linescores.length);
+            const periodHeaders = [];
+            for (let i = 1; i <= maxPeriods; i++) {
+                periodHeaders.push(i <= 4 ? `Q${i}` : `OT${i - 4}`);
+            }
+
+            // Compute Game Leaders from BoxScore if available
+            const allPlayers = [
+                ...((game.boxScore && game.boxScore[game.away.abbr]) || []),
+                ...((game.boxScore && game.boxScore[game.home.abbr]) || [])
+            ];
+
+            const getTopBy = (key) => {
+                if (allPlayers.length === 0) return null;
+                return [...allPlayers].sort((a, b) => (b[key] || 0) - (a[key] || 0))[0];
+            };
+
+            const topPts = getTopBy('PTS');
+            const topReb = getTopBy('REB');
+            const topAst = getTopBy('AST');
+
+            const renderLeaderMiniCard = (title, player, statKey) => {
+                if (!player) return '';
+                return `
+                    <div onclick="openPlayerModalByObj('${player.teamAbbr}', '${player.espnId}')" class="cursor-pointer bg-court-950/90 hover:bg-court-800 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2.5 transition min-w-0">
+                        <img src="${getPlayerHeadshotUrl(player)}" onerror="this.src='${createPlayerFallbackAvatar(player.name, player.jersey)}'" alt="${escapeHtml(player.name)}" class="w-10 h-10 rounded-xl object-cover bg-slate-800 border border-slate-700 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">${title} • ${escapeHtml(player.teamAbbr)}</div>
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(player.shortName)}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-base font-mono font-extrabold text-hoop-orange tabular-nums">${player[statKey]}</div>
+                            <div class="text-[9px] text-slate-500 font-bold">${statKey}</div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            // Filter & Sort Roster
+            let displayRoster = [...roster];
+            if (state.rosterFilter === 'STARTERS') {
+                displayRoster = displayRoster.filter(p => p.starter);
+            } else if (state.rosterFilter === 'ONCOURT') {
+                displayRoster = displayRoster.filter(p => p.active);
+            }
+
+            displayRoster.sort((a, b) => {
+                if (a.didNotPlay && !b.didNotPlay) return 1;
+                if (!a.didNotPlay && b.didNotPlay) return -1;
+                const valA = state.sortBy === 'MIN' ? a.minNum : (a[state.sortBy] || 0);
+                const valB = state.sortBy === 'MIN' ? b.minNum : (b[state.sortBy] || 0);
+                return state.sortDesc ? valB - valA : valA - valB;
+            });
+
+            const sortIndicator = (col) => state.sortBy === col ? (state.sortDesc ? ' ↓' : ' ↑') : '';
+
+            let bodyContent = '';
+            if (isLoading) {
+                bodyContent = `
+                    <div class="p-8 text-center space-y-3">
+                        <div class="w-8 h-8 border-4 border-hoop-orange border-t-transparent rounded-full animate-spin mx-auto"></div>
+                        <p class="text-xs text-slate-300 font-semibold">กำลังดึงสถิติ Box Score และรายชื่อผู้เล่นแบบเรียลไทม์...</p>
+                    </div>
+                `;
+            } else if (state.gameModalTab === 'boxscore') {
+                bodyContent = `
+                    <div class="space-y-3">
+                        <!-- Team Switcher & Roster Filter -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="grid grid-cols-2 gap-1.5 bg-court-950 p-1 rounded-xl border border-slate-800">
+                                <button onclick="switchBoxScoreTeam('away')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 ${state.activeTeamTab === 'away' ? 'bg-hoop-orange text-white shadow' : 'text-slate-400 hover:text-white'}">
+                                    <img src="${escapeHtml(game.away.logo)}" onerror="this.src='${createFallbackLogoDataUri(game.away.abbr)}'" class="w-4 h-4 object-contain">
+                                    <span>${escapeHtml(game.away.shortName)}</span>
+                                </button>
+                                <button onclick="switchBoxScoreTeam('home')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 ${state.activeTeamTab === 'home' ? 'bg-hoop-orange text-white shadow' : 'text-slate-400 hover:text-white'}">
+                                    <img src="${escapeHtml(game.home.logo)}" onerror="this.src='${createFallbackLogoDataUri(game.home.abbr)}'" class="w-4 h-4 object-contain">
+                                    <span>${escapeHtml(game.home.shortName)}</span>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 text-xs">
+                                <button onclick="setRosterFilter('ALL')" class="px-2.5 py-1.5 rounded-lg font-bold transition ${state.rosterFilter === 'ALL' ? 'bg-slate-700 text-white' : 'bg-court-950 text-slate-400'}">ทั้งหมด</button>
+                                <button onclick="setRosterFilter('STARTERS')" class="px-2.5 py-1.5 rounded-lg font-bold transition ${state.rosterFilter === 'STARTERS' ? 'bg-slate-700 text-white' : 'bg-court-950 text-slate-400'}">ตัวจริง</button>
+                                <button onclick="setRosterFilter('ONCOURT')" class="px-2.5 py-1.5 rounded-lg font-bold transition ${state.rosterFilter === 'ONCOURT' ? 'bg-emerald-600 text-white' : 'bg-court-950 text-slate-400'}">ในสนาม</button>
+                            </div>
+                        </div>
+
+                        ${displayRoster.length === 0 ? `
+                            <div class="bg-court-950 rounded-xl p-6 text-center text-xs text-slate-400 border border-slate-800">
+                                ยังไม่มีข้อมูลสถิติ Box Score สำหรับคู่นี้ (เกมอาจยังไม่เริ่มแข่งขัน)
+                            </div>
+                        ` : `
+                            <div class="overflow-x-auto scroll-touch rounded-xl border border-slate-800 bg-court-950">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-400 bg-court-900">
+                                            <th class="sticky left-0 z-10 bg-court-900 py-2.5 pl-3 pr-2">ผู้เล่น (แตะดูการ์ด)</th>
+                                            <th onclick="sortBoxScoreBy('MIN')" class="py-2.5 px-2 text-center cursor-pointer hover:text-white">MIN${sortIndicator('MIN')}</th>
+                                            <th onclick="sortBoxScoreBy('PTS')" class="py-2.5 px-2 text-center cursor-pointer hover:text-white text-hoop-orange">PTS${sortIndicator('PTS')}</th>
+                                            <th onclick="sortBoxScoreBy('REB')" class="py-2.5 px-2 text-center cursor-pointer hover:text-white">REB${sortIndicator('REB')}</th>
+                                            <th onclick="sortBoxScoreBy('AST')" class="py-2.5 px-2 text-center cursor-pointer hover:text-white">AST${sortIndicator('AST')}</th>
+                                            <th onclick="sortBoxScoreBy('STL')" class="py-2.5 px-2 text-center cursor-pointer hover:text-white">STL${sortIndicator('STL')}</th>
+                                            <th onclick="sortBoxScoreBy('BLK')" class="py-2.5 px-2 text-center cursor-pointer hover:text-white">BLK${sortIndicator('BLK')}</th>
+                                            <th class="py-2.5 px-2 text-center">FG</th>
+                                            <th class="py-2.5 px-2 text-center">3PT</th>
+                                            <th class="py-2.5 px-2 text-center">FT</th>
+                                            <th class="py-2.5 pl-2 pr-3 text-center">+/-</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-800/70 text-xs">
+                                        ${displayRoster.map(p => {
+                                            const isCurry = String(p.espnId) === CURRY_ESPN_ID;
+                                            return `
+                                                <tr onclick="openPlayerModalByObj('${p.teamAbbr}', '${p.espnId}')" class="cursor-pointer ${isCurry ? 'bg-gsw-blue/25 hover:bg-gsw-blue/40' : 'hover:bg-slate-800/50'} transition">
+                                                    <td class="sticky left-0 z-10 ${isCurry ? 'bg-[#122754]' : 'bg-court-950'} py-2 pl-3 pr-2">
+                                                        <div class="flex items-center gap-2 min-w-[165px]">
+                                                            <div class="relative shrink-0">
+                                                                <img src="${getPlayerHeadshotUrl(p)}" onerror="this.src='${createPlayerFallbackAvatar(p.name, p.jersey)}'" alt="${escapeHtml(p.name)}" class="w-8 h-8 rounded-lg object-cover bg-slate-800 border ${isCurry ? 'border-gsw-gold' : 'border-slate-700'}">
+                                                                ${p.jersey ? `<span class="absolute -bottom-1 -right-1 px-1 rounded bg-slate-900 text-[9px] font-mono font-bold text-slate-300 border border-slate-700">#${escapeHtml(p.jersey)}</span>` : ''}
+                                                            </div>
+                                                            <div class="min-w-0">
+                                                                <div class="flex items-center gap-1">
+                                                                    <span class="font-bold ${isCurry ? 'text-gsw-gold' : 'text-white'} truncate">${escapeHtml(p.shortName)}</span>
+                                                                    ${p.starter ? '<span class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">S</span>' : ''}
+                                                                    ${p.active && game.status === 'LIVE' ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="ในสนาม"></span>' : ''}
+                                                                </div>
+                                                                <div class="text-[10px] text-slate-400">${escapeHtml(p.position)}${p.didNotPlay ? ` • DNP` : ''}</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    ${p.didNotPlay ? `
+                                                        <td colspan="10" class="py-2 px-3 text-center text-[11px] text-slate-500 italic">ไม่ได้ลงสนาม (${escapeHtml(p.reason || 'DNP')})</td>
+                                                    ` : `
+                                                        <td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums">${escapeHtml(p.MIN)}</td>
+                                                        <td class="py-2 px-2 text-center font-mono font-extrabold text-hoop-orange tabular-nums">${p.PTS}</td>
+                                                        <td class="py-2 px-2 text-center font-mono font-semibold text-white tabular-nums">${p.REB}</td>
+                                                        <td class="py-2 px-2 text-center font-mono font-semibold text-white tabular-nums">${p.AST}</td>
+                                                        <td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums">${p.STL}</td>
+                                                        <td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums">${p.BLK}</td>
+                                                        <td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(p.FG)}</td>
+                                                        <td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(p.THREE)}</td>
+                                                        <td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(p.FT)}</td>
+                                                        <td class="py-2 pl-2 pr-3 text-center font-mono text-slate-300 tabular-nums">${escapeHtml(String(p.PLUSMINUS))}</td>
+                                                    `}
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
+                    </div>
+                `;
+            } else {
+                // Play-by-Play Tab
+                const plays = game.plays || [];
+                bodyContent = plays.length === 0 ? `
+                    <div class="bg-court-950 rounded-xl p-6 text-center text-xs text-slate-400 border border-slate-800">
+                        ยังไม่มีบันทึกจังหวะ Play-by-Play สำหรับคู่นี้
+                    </div>
+                ` : `
+                    <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                        ${plays.map(pl => `
+                            <div class="p-2.5 rounded-xl bg-court-950 border ${pl.scoringPlay ? 'border-hoop-orange/40' : 'border-slate-800'} flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="text-center shrink-0 w-12">
+                                        <div class="text-[10px] font-bold text-hoop-amber">${escapeHtml(pl.period)}</div>
+                                        <div class="text-[10px] font-mono text-slate-400">${escapeHtml(pl.clock)}</div>
+                                    </div>
+                                    ${pl.athlete ? `
+                                        <img src="${getPlayerHeadshotUrl(pl.athlete)}" onerror="this.src='${createPlayerFallbackAvatar(pl.athlete.name, pl.athlete.jersey)}'" class="w-8 h-8 rounded-lg object-cover bg-slate-800 shrink-0">
+                                    ` : (pl.teamLogo ? `<img src="${escapeHtml(pl.teamLogo)}" class="w-6 h-6 object-contain shrink-0">` : '')}
+                                    <p class="text-xs text-slate-200 leading-snug">${escapeHtml(pl.text)}</p>
+                                </div>
+                                ${pl.awayScore !== '' ? `
+                                    <span class="font-mono text-xs font-bold text-white bg-slate-800 px-2 py-1 rounded-lg shrink-0 tabular-nums">
+                                        ${pl.awayScore}-${pl.homeScore}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <!-- Modal Header -->
+                <div class="p-4 bg-court-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${game.status === 'LIVE' ? 'bg-red-600 text-white' : 'bg-slate-800 text-slate-300'}">${escapeHtml(game.statusDetail || game.thaiTime)}</span>
+                        <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(game.away.shortName)} @ ${escapeHtml(game.home.shortName)}</h3>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="document.getElementById('game-center-modal').classList.add('hidden'); switchMainView('stream', '${game.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
+                            ดูถ่ายทอดสด
+                        </button>
+                        <button onclick="document.getElementById('game-center-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold flex items-center justify-center">✕</button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Modal Content -->
+                <div class="p-4 overflow-y-auto space-y-4">
+                    <!-- Quarter Linescore Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-court-950">
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400">
+                                    <th class="py-2 px-3 text-left">ทีม</th>
+                                    ${periodHeaders.map(h => `<th class="py-2 px-2 text-center font-mono">${h}</th>`).join('')}
+                                    <th class="py-2 px-3 text-right font-mono text-white">รวม</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/70">
+                                ${[game.away, game.home].map(t => `
+                                    <tr>
+                                        <td class="py-2 px-3 flex items-center gap-2 font-bold text-white">
+                                            <img src="${escapeHtml(t.logo)}" onerror="this.src='${createFallbackLogoDataUri(t.abbr)}'" class="w-5 h-5 object-contain">
+                                            <span>${escapeHtml(t.shortName)}</span>
+                                        </td>
+                                        ${periodHeaders.map((_, idx) => `<td class="py-2 px-2 text-center font-mono text-slate-300 tabular-nums">${t.linescores[idx] ?? '-'}</td>`).join('')}
+                                        <td class="py-2 px-3 text-right font-mono text-base font-extrabold text-hoop-orange tabular-nums">${game.status === 'UPCOMING' ? '-' : t.score}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Game Leaders Row -->
+                    ${(topPts || topReb || topAst) ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            ${renderLeaderMiniCard('แต้มสูงสุด', topPts, 'PTS')}
+                            ${renderLeaderMiniCard('รีบาวด์สูงสุด', topReb, 'REB')}
+                            ${renderLeaderMiniCard('แอสซิสต์สูงสุด', topAst, 'AST')}
+                        </div>
+                    ` : ''}
+
+                    <!-- Sub-tabs: Box Score vs Play-by-Play -->
+                    <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+                        <button onclick="switchGameModalTab('boxscore')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.gameModalTab === 'boxscore' ? 'bg-hoop-orange text-white' : 'bg-court-950 text-slate-400 hover:text-white'}">
+                            Box Score &amp; สถิติผู้เล่น
+                        </button>
+                        <button onclick="switchGameModalTab('pbp')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.gameModalTab === 'pbp' ? 'bg-hoop-orange text-white' : 'bg-court-950 text-slate-400 hover:text-white'}">
+                            Play-by-Play (${(game.plays || []).length})
+                        </button>
+                    </div>
+
+                    ${bodyContent}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 10. INDIVIDUAL PLAYER CARD MODAL
+        // =========================================================================
+        function openPlayerModalByObj(teamAbbr, espnId) {
+            const game = state.selectedGameDetail || state.gswGameDetail;
+            if (!game || !game.boxScore) return;
+            const roster = game.boxScore[teamAbbr] || [];
+            const player = roster.find(p => String(p.espnId) === String(espnId));
+            if (!player) return;
+
+            const isGsw = teamAbbr === 'GSW';
+            const card = document.getElementById('player-modal-card');
+            card.innerHTML = `
+                <div class="p-4 bg-gradient-to-r ${isGsw ? 'from-gsw-blue to-gsw-dark' : 'from-slate-800 to-court-950'} border-b border-slate-700 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <img src="${getTeamLogoUrl(teamAbbr)}" onerror="this.src='${createFallbackLogoDataUri(teamAbbr)}'" class="w-6 h-6 object-contain">
+                        <span class="text-xs font-extrabold text-white uppercase tracking-wider">${escapeHtml(teamAbbr)} • PLAYER STATS</span>
+                    </div>
+                    <button onclick="document.getElementById('player-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-black/40 hover:bg-black/70 text-white text-xs font-bold">✕</button>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <div class="flex items-center gap-4">
+                        <img src="${getPlayerHeadshotUrl(player)}" onerror="this.src='${createPlayerFallbackAvatar(player.name, player.jersey)}'" alt="${escapeHtml(player.name)}" class="w-20 h-20 rounded-2xl object-cover bg-slate-800 border-2 ${isGsw ? 'border-gsw-gold' : 'border-hoop-orange'} shadow-lg shrink-0">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-hoop-amber font-mono font-bold text-xs">#${escapeHtml(player.jersey || '0')}</span>
+                                <span class="text-xs font-bold text-slate-400">${escapeHtml(player.position || 'NBA')}</span>
+                                ${player.starter ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">ตัวจริง</span>' : ''}
+                            </div>
+                            <h4 class="text-lg font-extrabold text-white mt-1">${escapeHtml(player.name)}</h4>
+                            <p class="text-xs text-slate-400">เวลาลงสนาม: <span class="text-white font-mono font-bold">${escapeHtml(player.MIN)}</span> นาที</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div class="bg-court-950 rounded-xl p-2.5 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-bold">แต้ม (PTS)</div>
+                            <div class="text-xl font-mono font-extrabold text-hoop-orange tabular-nums">${player.PTS}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2.5 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-bold">รีบาวด์</div>
+                            <div class="text-xl font-mono font-extrabold text-white tabular-nums">${player.REB}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2.5 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-bold">แอสซิสต์</div>
+                            <div class="text-xl font-mono font-extrabold text-white tabular-nums">${player.AST}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2.5 border border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-bold">+/-</div>
+                            <div class="text-xl font-mono font-extrabold text-emerald-400 tabular-nums">${escapeHtml(String(player.PLUSMINUS))}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-court-950 rounded-xl p-2 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">ฟิลด์โกล (FG)</div>
+                            <div class="font-mono font-bold text-white mt-0.5">${escapeHtml(player.FG)}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">3 แต้ม (3PT)</div>
+                            <div class="font-mono font-bold text-white mt-0.5">${escapeHtml(player.THREE)}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">ลูกโทษ (FT)</div>
+                            <div class="font-mono font-bold text-white mt-0.5">${escapeHtml(player.FT)}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-court-950 rounded-xl p-2 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">สตีล (STL)</div>
+                            <div class="font-mono font-bold text-slate-200 mt-0.5">${player.STL}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">บล็อก (BLK)</div>
+                            <div class="font-mono font-bold text-slate-200 mt-0.5">${player.BLK}</div>
+                        </div>
+                        <div class="bg-court-950 rounded-xl p-2 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">เทิร์นโอเวอร์ (TO)</div>
+                            <div class="font-mono font-bold text-slate-200 mt-0.5">${player.TO}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('player-modal').classList.remove('hidden');
+        }
+
+        function closePlayerModal(event) {
+            if (event && event.target !== document.getElementById('player-modal')) return;
+            document.getElementById('player-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 11. DATA REFRESH LOOP & INITIALIZATION
+        // =========================================================================
+        async function refreshAllData() {
+            const refreshIcon = document.getElementById('refresh-icon');
+            const banner = document.getElementById('status-banner');
+            const bannerText = document.getElementById('status-banner-text');
+
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+            try {
+                const games = await fetchEspnScoreboard();
+                state.games = games;
+
+                // Update timestamp
+                const nowStr = new Date().toLocaleTimeString('th-TH', {
+                    timeZone: 'Asia/Bangkok',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                document.getElementById('last-updated-text').textContent = `อัปเดตล่าสุด: ${nowStr} น.`;
+                banner.classList.add('hidden');
+
+                await updatePinnedGswData();
+                renderScoresView();
+
+                if (state.currentView === 'stream') {
+                    renderStreamHeaderAndBelowScores();
+                }
+
+                // If Game Center modal is currently open, refresh its live summary too
+                if (state.selectedGameId && !document.getElementById('game-center-modal').classList.contains('hidden')) {
+                    const openGame = state.games.find(g => g.id === state.selectedGameId);
+                    if (openGame) {
+                        state.selectedGameDetail = openGame;
+                        const summary = await fetchGameSummary(openGame.id);
+                        if (summary) {
+                            openGame.boxScore = summary.teams;
+                            openGame.plays = summary.plays;
+                        }
+                        renderGameCenterModal(false);
+                    }
+                }
+            } catch (err) {
+                console.error('Scoreboard refresh error:', err);
+                bannerText.textContent = '⚠️ การเชื่อมต่อ ESPN API ขัดข้องชั่วคราว ระบบจะลองอัปเดตใหม่อัตโนมัติ';
+                banner.classList.remove('hidden');
+            } finally {
+                if (refreshIcon) setTimeout(() => refreshIcon.classList.remove('animate-spin'), 400);
+            }
+        }
+
+        function manualRefresh() {
+            state.countdownSec = state.refreshIntervalSec || 15;
+            updateCountdownUI();
+            refreshAllData();
+            if (state.currentView === 'standings') {
+                loadStandings(true);
+            }
+        }
+
+        function changeRefreshInterval(val) {
+            const sec = parseInt(val, 10);
+            state.refreshIntervalSec = isNaN(sec) ? 15 : sec;
+            state.countdownSec = state.refreshIntervalSec;
+            updateCountdownUI();
+        }
+
+        function updateCountdownUI() {
+            const badge = document.getElementById('countdown-badge');
+            const bar = document.getElementById('refresh-progress-bar');
+            if (!badge || !bar) return;
+
+            if (state.refreshIntervalSec <= 0) {
+                badge.textContent = 'OFF';
+                bar.style.width = '0%';
+                return;
+            }
+
+            badge.textContent = `${state.countdownSec}s`;
+            const pct = Math.max(0, Math.min(100, (state.countdownSec / state.refreshIntervalSec) * 100));
+            bar.style.width = `${pct}%`;
+        }
+
+        function startAutoRefreshTimer() {
+            if (refreshTimer) clearInterval(refreshTimer);
+            refreshTimer = setInterval(() => {
+                if (state.refreshIntervalSec <= 0) return;
+                state.countdownSec -= 1;
+                if (state.countdownSec <= 0) {
+                    state.countdownSec = state.refreshIntervalSec;
+                    refreshAllData();
+                }
+                updateCountdownUI();
+            }, 1000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCountdownUI();
+            refreshAllData();
+            startAutoRefreshTimer();
+        });
+    </script>
+</body>
+</html>
